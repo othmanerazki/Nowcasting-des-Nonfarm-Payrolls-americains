@@ -6,6 +6,7 @@ Lit les fichiers de data/raw/ (créés par import_donnees.py) et produit :
   - figures/2_revisions.png               : écart première publication / révisé
   - figures/3_nfp_vs_claims_adp.png       : lien du NFP avec les claims et ADP
   - figures/stats_resume.csv              : tableau de statistiques
+  - figures/correlations.csv              : corrélations par sous-période
 
 Utilisation :  python src/stats_descriptives.py
 """
@@ -49,6 +50,14 @@ def charger() -> pd.DataFrame:
         "claims": icsa.resample("MS").mean() / 1000,
     })
     df["claims_var"] = df["claims"].diff()                  # variation mensuelle des claims
+
+    # Claims de la semaine de référence du BLS (celle qui contient le 12 du mois).
+    # ICSA est daté du samedi qui termine la semaine : la semaine contient le 12
+    # si ce samedi tombe entre le 12 et le 18.
+    ref = icsa[(icsa.index.day >= 12) & (icsa.index.day <= 18)] / 1000
+    ref.index = ref.index.to_period("M").to_timestamp()     # -> 1er jour du mois
+    df["claims_ref"] = ref
+    df["claims_ref_var"] = df["claims_ref"].diff()
     df["revision"] = df["nfp_revise"] - df["nfp_1re_pub"]
     df["covid"] = (df.index >= COVID[0]) & (df.index <= COVID[1])
     # on s'arrête au dernier NFP publié (les claims vont parfois un mois plus loin)
@@ -128,6 +137,38 @@ def tableau(df: pd.DataFrame) -> pd.DataFrame:
     return stats
 
 
+# %% 6. Corrélations par sous-période (Pearson et Spearman)
+PERIODES = {
+    "2010-2019 (avant COVID)": ("2010-01-01", "2019-12-01"),
+    "2022-2026 (après COVID)": ("2022-01-01", "2026-12-01"),
+    "2010-2026 hors COVID": ("2010-01-01", "2026-12-01"),
+}
+VARIABLES = {
+    "claims_var": "Claims, moyenne du mois (var.)",
+    "claims_ref_var": "Claims, semaine de référence (var.)",
+    "adp": "ADP (var.)",
+}
+
+
+def spearman(x: pd.Series, y: pd.Series) -> float:
+    """Corrélation de rang : Pearson appliqué aux rangs (peu sensible aux extrêmes)."""
+    return x.rank().corr(y.rank())
+
+
+def correlations(df: pd.DataFrame) -> pd.DataFrame:
+    lignes = []
+    for nom_per, (debut, fin) in PERIODES.items():
+        sous = df[(df.index >= debut) & (df.index <= fin) & ~df["covid"]]
+        for var, nom_var in VARIABLES.items():
+            d = sous[[var, "nfp_1re_pub"]].dropna()
+            lignes.append({"période": nom_per, "variable": nom_var, "n": len(d),
+                           "Pearson": d[var].corr(d["nfp_1re_pub"]),
+                           "Spearman": spearman(d[var], d["nfp_1re_pub"])})
+    res = pd.DataFrame(lignes)
+    res.round(2).to_csv(DOSSIER_FIG / "correlations.csv", index=False)
+    return res
+
+
 # %% Exécution
 if __name__ == "__main__":
     df = charger()
@@ -145,4 +186,8 @@ if __name__ == "__main__":
           f"médiane en valeur absolue {rev.abs().median():.0f}k")
     print(f"Corrélation avec le NFP (1re pub.) : claims {corr['claims_var']:.2f}, "
           f"ADP {corr['adp']:.2f}")
+
+    corr_per = correlations(df)
+    print("\nCorrélations avec le NFP en première publication :")
+    print(corr_per.round(2).to_string(index=False))
     print(f"\nFigures enregistrées dans {DOSSIER_FIG}")

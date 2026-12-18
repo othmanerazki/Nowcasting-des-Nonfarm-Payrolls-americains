@@ -1,0 +1,10 @@
+période,variable,n,Pearson,Spearman
+2010-2019 (avant COVID),"Claims, moyenne du mois (var.)",120,-0.1,-0.12
+2010-2019 (avant COVID),"Claims, semaine de référence (var.)",120,-0.09,-0.13
+2010-2019 (avant COVID),ADP (var.),119,0.13,0.11
+2022-2026 (après COVID),"Claims, moyenne du mois (var.)",59,0.0,0.07
+2022-2026 (après COVID),"Claims, semaine de référence (var.)",59,-0.03,-0.05
+2022-2026 (après COVID),ADP (var.),59,0.65,0.57
+2010-2026 hors COVID,"Claims, moyenne du mois (var.)",187,-0.21,-0.08
+2010-2026 hors COVID,"Claims, semaine de référence (var.)",187,-0.19,-0.14
+2010-2026 hors COVID,ADP (var.),186,0.42,0.31
