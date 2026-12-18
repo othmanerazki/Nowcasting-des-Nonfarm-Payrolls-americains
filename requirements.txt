@@ -1,0 +1,4 @@
+pandas
+fredapi
+python-dotenv
+matplotlib

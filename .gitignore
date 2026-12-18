@@ -1,0 +1,9 @@
+# Clé API : ne jamais la mettre sur Git
+.env
+# Données (on les retélécharge avec le script)
+data/
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
