@@ -7,3 +7,17 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 .DS_Store
+# LaTeX : fichiers intermédiaires
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+# PDF compilés des rapports (se régénèrent depuis les sources .tex)
+rapport/**/*.pdf
