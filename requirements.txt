@@ -2,3 +2,6 @@ pandas
 fredapi
 python-dotenv
 matplotlib
+openpyxl
+spicy
+statsmodels
