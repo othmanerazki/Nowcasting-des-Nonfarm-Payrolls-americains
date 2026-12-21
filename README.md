@@ -14,6 +14,8 @@ src/
 data/raw/             # données brutes (non versionnées, recréées par le script)
 requirements.txt      # packages Python
 .env.example          # modèle pour la clé API FRED
+rapport/              # sources LaTeX des notes (voir rapport/README.md pour compiler)
+biblio/               # bibliographie BibTeX et sources complémentaires
 ```
 
 ## Installation (une seule fois)
