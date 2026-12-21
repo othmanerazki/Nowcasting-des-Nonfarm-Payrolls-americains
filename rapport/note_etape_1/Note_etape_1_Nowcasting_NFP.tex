@@ -16,6 +16,8 @@
 \usepackage[font=small,labelfont=bf,labelsep=period,skip=3pt]{caption}
 \usepackage{fancyhdr}
 \usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../../figures/}}
 \usepackage[hidelinks]{hyperref}
 
 \addto\captionsfrench{\def\tablename{Tableau}}
@@ -62,67 +64,65 @@
 \section{Sujet et cible}
 % =====================================================================
 
-Les \emph{Nonfarm Payrolls} (NFP) mesurent la variation mensuelle de l'emploi salarié non agricole aux États-Unis. Le Bureau of Labor Statistics (BLS) les établit à partir de l'enquête CES (\emph{Current Employment Statistics}), menée auprès d'environ 119\,000 entreprises et administrations, et les publie en général le premier vendredi du mois suivant. C'est l'une des publications macroéconomiques les plus suivies par les marchés, qui réagissent à l'écart entre le chiffre publié et le consensus des économistes, appelé \emph{surprise}~\cite{bok2018}.
+Les \emph{Nonfarm Payrolls} (NFP) mesurent la variation mensuelle de l'emploi salarié non agricole aux États-Unis. Le Bureau of Labor Statistics (BLS) les établit à partir de l'enquête CES (\emph{Current Employment Statistics}), menée auprès d'environ 119\,000 entreprises et administrations~\cite{bls2026}, et les publie en général le premier vendredi du mois suivant. C'est l'une des publications macroéconomiques les plus suivies par les marchés~\cite{gilbert2017}, qui réagissent à l'écart entre le chiffre publié et le consensus des économistes, appelé \emph{surprise}~\cite{bok2018}.
 
-Le projet relève du \emph{nowcasting}, ou prévision du présent : il s'agit d'anticiper la variation mensuelle des NFP avant sa publication, à partir de données alternatives, produites hors de la statistique publique et disponibles à haute fréquence (offres d'emploi en ligne, recherches Google, fréquentation des commerces). Nous comparerons des méthodes d'économétrie des séries temporelles et d'apprentissage automatique (\emph{machine learning}). Elles seront évaluées hors échantillon et en pseudo-temps réel : le calendrier de publication de chaque série sera reproduit, mais avec ses valeurs actuelles, qui peuvent avoir été révisées depuis.
+Le projet relève du \emph{nowcasting}, ou prévision du présent : il s'agit d'anticiper la variation mensuelle des NFP avant sa publication, à partir de données alternatives, produites hors de la statistique publique et disponibles à haute fréquence (offres d'emploi en ligne, recherches Google, fréquentation des commerces). Nous comparerons des méthodes d'économétrie des séries temporelles et d'apprentissage automatique (\emph{machine learning}). Elles seront évaluées hors échantillon et en pseudo-temps réel : le calendrier de chaque série sera reproduit, la cible prise telle que publiée et les autres séries avec leurs valeurs actuelles, faute de versions historiques.
 
-La cible retenue est la première estimation de la variation mensuelle, celle à laquelle réagit le marché ; la référence est le consensus des économistes recueilli par Reuters, mis à jour en continu : il intègre au moins en partie les indicateurs publiés avant le NFP. L'exercice présente trois difficultés. La première tient aux fréquences : une partie des sources est quotidienne ou hebdomadaire, alors que la cible est mensuelle. La deuxième tient au calendrier, chaque source paraissant à une date différente. La troisième tient à l'erreur d'échantillonnage du NFP, qu'aucun modèle ne peut prévoir : selon le BLS, l'intervalle de confiance à 90\,\% de la variation mensuelle est de l'ordre de $\pm$122\,000 emplois.
+La cible retenue est la première estimation de la variation mensuelle, celle à laquelle réagit le marché ; la référence est le consensus des économistes recueilli par Reuters, mis à jour en continu~\cite{lseg2023} : il intègre au moins en partie les indicateurs publiés avant le NFP. L'exercice présente trois difficultés. La première tient aux fréquences : une partie des sources est quotidienne ou hebdomadaire, alors que la cible est mensuelle. La deuxième tient au calendrier, chaque source paraissant à une date différente. La troisième tient à l'erreur d'échantillonnage du NFP, qu'aucun modèle ne peut prévoir : selon le BLS, l'intervalle de confiance à 90\,\% de la variation mensuelle est de l'ordre de $\pm$122\,000 emplois~\cite{bls2026}.
 
 % =====================================================================
 \section{Apports de la littérature sur les données}
 % =====================================================================
 
-Les sources alternatives ont surtout été évaluées isolément, face à une référence simple. L'annexe~A récapitule les sources et leurs fournisseurs ; l'annexe~B résume chaque article.
+Notre lecture de la littérature fait ressortir un constat : les sources alternatives y sont surtout évaluées isolément, face à une référence simple. L'annexe~A récapitule les sources et leurs fournisseurs ; l'annexe~B résume chaque article.
 
 \paragraph{Indicateurs usuels du marché du travail}
-Les inscriptions hebdomadaires au chômage (\emph{initial jobless claims}, ci-après \emph{claims}), publiées chaque jeudi, constituent un indicateur avancé très suivi en raison de leur rapidité ; les recherches Google permettent d'ailleurs de les prévoir en temps réel~\cite{aaronson2022}. L'enquête JOLTS (\emph{Job Openings and Labor Turnover Survey}) du BLS, qui mesure les offres d'emploi et les embauches, paraît environ un mois après la fin du mois de référence ; c'est à cette mesure officielle que les offres en ligne doivent être comparées. Les données de paie d'ADP (\emph{Automatic Data Processing}), publiées deux jours avant le NFP, ne portent que sur l'emploi privé. Depuis 2010, leur corrélation mensuelle avec le NFP n'est que de 0,43, une fois les valeurs extrêmes écartées~\cite{lengerich2023} ; un indice construit par la Réserve fédérale à partir des microdonnées d'ADP et combiné à l'enquête CES réduit toutefois l'erreur de mesure de l'emploi privé~\cite{cajner2019}.
+Nous avons retenu trois indicateurs publics. Les inscriptions hebdomadaires au chômage (\emph{initial jobless claims}, ci-après \emph{claims}), publiées chaque jeudi, sont très suivies pour leur rapidité. L'enquête JOLTS (\emph{Job Openings and Labor Turnover Survey}) du BLS, qui mesure les offres d'emploi et les embauches, paraît environ un mois après la fin du mois de référence : c'est à elle que nous comparerons les offres en ligne. Les données de paie d'ADP (\emph{Automatic Data Processing}), publiées deux jours avant le NFP, ne couvrent que l'emploi privé. Lengerich ne trouve depuis 2010 qu'une corrélation mensuelle de 0,43 avec le NFP, une fois les valeurs extrêmes écartées~\cite{lengerich2023}, un ordre de grandeur que nous retrouvons (section~3) ; combinées à l'enquête CES, les microdonnées d'ADP réduisent toutefois l'erreur de mesure de l'emploi privé~\cite{cajner2019}.
 
 \paragraph{Données alternatives}
-En Slovaquie, les offres d'emploi publiées sur le portail Profesia.sk améliorent la prévision des statistiques officielles sur les emplois vacants, l'emploi et le chômage, à des horizons d'un à quatre trimestres ; pour les emplois vacants, l'erreur absolue moyenne baisse de 9\,\% à un trimestre et de 23\,\% à quatre trimestres~\cite{stefanik2023}. Aux États-Unis, le meilleur modèle fondé sur un large panel de requêtes Google Trends prévoit la croissance de l'emploi avec un coefficient de détermination ($R^2$) hors échantillon de 29 à 62\,\%, mesuré par rapport à la moyenne historique, pour des horizons d'un mois à un an ; à un mois, son avantage sur un modèle autorégressif n'est toutefois pas significatif~\cite{borup2022}. Pour le produit intérieur brut (PIB), les recherches Google sont surtout utiles en début de trimestre, avant la publication des données officielles, ainsi qu'en récession ; elles améliorent encore la prévision une fois ces données disponibles~\cite{ferrara2023}. Aucune des études lues ne porte directement sur la fréquentation des commerces ; la plus proche montre qu'un indice de mobilité issu de la géolocalisation de téléphones était fortement corrélé à l'emploi pendant la pandémie de COVID-19~\cite{fuleky2022}. La météo, enfin, servira de variable de contrôle : elle peut perturber les chiffres de certains mois sans modifier la tendance, les ouragans provoquant par exemple des hausses temporaires des inscriptions au chômage dans les zones touchées~\cite{aaronson2022}.
+Les résultats que nous avons trouvés sont encourageants mais rarement établis pour notre cible. En Slovaquie, les offres du portail Profesia.sk améliorent la prévision des emplois vacants, de l'emploi et du chômage ; pour les emplois vacants, l'erreur absolue moyenne baisse de 9\,\% à un trimestre et de 23\,\% à quatre~\cite{stefanik2023}. Aux États-Unis, un large panel de requêtes Google Trends prévoit la croissance de l'emploi avec un $R^2$ hors échantillon de 29 à 62\,\% par rapport à la moyenne historique, d'un mois à un an ; mais à un mois, notre horizon, son avantage sur un modèle autorégressif n'est pas significatif~\cite{borup2022}. Pour le PIB, les recherches Google servent surtout en début de trimestre et en récession~\cite{ferrara2023}. Nous n'avons trouvé aucune étude portant directement sur la fréquentation des commerces ; seul un indice de mobilité tiré de la géolocalisation de téléphones s'est révélé fortement corrélé à l'emploi pendant la pandémie~\cite{fuleky2022}. Nous utiliserons la météo comme variable de contrôle : elle peut déplacer certains mois de plus de 100\,000 emplois sans modifier la tendance~\cite{boldin2015}, les ouragans faisant par exemple monter temporairement les \emph{claims}~\cite{aaronson2022}.
 
 \paragraph{Combinaison des sources}
-Parmi les travaux étudiés, rares sont ceux qui combinent plusieurs sources. Les uns se limitent à deux sources, comme l'enquête CES et les données d'ADP~\cite{cajner2019} ; les autres portent sur une cible différente : la Réserve fédérale de Chicago prévoit ainsi le taux de chômage mieux que le consensus des économistes en combinant \emph{claims}, recherches Google, offres en ligne et enquêtes~\cite{brave2026}. Or l'apport d'une source dépend de l'information déjà disponible au moment où elle paraît~\cite{ferrara2023}.
+Parmi les travaux que nous avons étudiés, rares sont ceux qui combinent plusieurs sources. Les uns se limitent à deux sources, comme l'enquête CES et ADP~\cite{cajner2019} ; les autres visent une autre cible : la Réserve fédérale de Chicago prévoit ainsi le chômage mieux que le consensus en combinant \emph{claims}, recherches Google, offres en ligne et enquêtes~\cite{brave2026}. Or l'apport d'une source dépend de l'information déjà disponible quand elle paraît~\cite{ferrara2023}.
 
 \paragraph{Limites méthodologiques}
-Les résultats publiés appellent trois précautions. D'une part, mesurer la précision sur le niveau de l'emploi plutôt que sur sa variation gonfle mécaniquement le $R^2$ : Bhatia annonce ainsi un $R^2$ de 0,9985, apparemment calculé sur le niveau, sans comparer son modèle à aucune prévision de référence~\cite{bhatia2020}. D'autre part, certaines études, dont celle de Bhatia, prennent pour cible le chiffre révisé, qui n'est pas celui que le marché observe le jour de la publication. Enfin, quelques valeurs extrêmes suffisent à faire disparaître une corrélation : même hors pandémie, la corrélation entre ADP et le NFP paraît nulle tant que l'on conserve les 2\,\% de valeurs les plus basses et les plus hautes~\cite{lengerich2023}.
+Nous avons relevé trois écueils, que nous chercherons à éviter. Mesurer la précision sur le niveau de l'emploi plutôt que sur sa variation gonfle mécaniquement le $R^2$ : Bhatia annonce 0,9985, apparemment sur le niveau, sans prévision de référence~\cite{bhatia2020}. Certaines études visent le chiffre révisé, que le marché n'observe pas le jour de la publication. Enfin, quelques valeurs extrêmes suffisent à masquer une corrélation : celle entre ADP et le NFP paraît nulle tant que l'on garde les 2\,\% de valeurs les plus extrêmes~\cite{lengerich2023}.
 
 \paragraph{Positionnement du projet}
-Dans les travaux étudiés, l'apport marginal d'une source, c'est-à-dire ce qu'elle ajoute une fois les autres connues, est donc rarement mesuré, et jamais pour la première estimation du NFP du mois en cours, face au consensus. Pour les offres d'emploi et la mobilité, ces travaux reposent en outre sur d'autres données que celles du projet (Profesia.sk, Indeed, Lightcast, SafeGraph) : rien ne garantit que leurs résultats vaillent pour les données de QuantCube. C'est à ces deux questions que le projet entend répondre.
+Dans les travaux que nous avons lus, l'apport marginal d'une source, ce qu'elle ajoute une fois les autres connues, est donc rarement mesuré, et jamais pour la première estimation du NFP face au consensus. Les travaux sur les offres et la mobilité reposent en outre sur d'autres données (Profesia.sk, Indeed, Lightcast, SafeGraph) que celles de QuantCube. C'est à ces deux questions que nous voulons répondre.
+
+% =====================================================================
+\section{Premiers constats sur les données publiques}
+% =====================================================================
+
+En attendant les données de QuantCube, nous avons automatisé l'import des données publiques depuis FRED et ALFRED (annexe~E). La cible est reconstruite à partir des versions successives de la série~\cite{croushore2001} : la variation annoncée pour le mois $m$ est l'écart entre les niveaux de $m$ et de $m-1$ lus \emph{dans la même publication}, le BLS révisant $m-1$ le jour où il publie $m$. Les statistiques portent sur 2010--2026 hors mars 2020 -- juin 2021 : en n'excluant que 2020, quelques mois de reprise suffisaient à doubler certaines corrélations.
+
+\paragraph{Révisions}
+La première estimation est ensuite révisée de 48\,000 emplois en médiane (en valeur absolue), sans biais apparent (révision moyenne de $+4\,000$) : viser le chiffre révisé reviendrait à utiliser une information inconnue le jour de la publication.
+
+\paragraph{Instabilité des liens}
+La corrélation entre la variation d'ADP et la première estimation du NFP n'est que de 0,13 sur 2010--2019, non significative (intervalle de confiance à 95\,\% : $[-0{,}05\,;\,0{,}30]$), mais atteint 0,65 sur 2022--2026 ($[0{,}47\,;\,0{,}78]$). Celle des \emph{claims}, en moyenne mensuelle comme pour la semaine de référence de l'enquête, est proche de zéro sur les deux sous-périodes. Sur l'ensemble de la période, les corrélations plus élevées (0,42 pour ADP, $-0{,}21$ pour les \emph{claims}) tiennent surtout aux mois de fin 2021, comme le montre l'écart avec la corrélation de rang de Spearman (0,31 et $-0{,}08$).
+
+\paragraph{Deux limites}
+L'erreur d'échantillonnage plafonne la corrélation de tout prédicteur avec le NFP publié, d'autant plus que l'emploi évolue régulièrement, comme dans les années 2010 (annexe~E). Et ADP a reconstruit son historique depuis 2010 lors de son changement de méthode de 2022~\cite{adp2022} : avant cette date, la série n'est pas celle que les marchés observaient, ce qui fausserait son évaluation en pseudo-temps réel.
 
 % =====================================================================
 \section{Modèles envisagés}
 % =====================================================================
 
-Nous n'avons encore estimé aucun modèle ; le tableau~\ref{tab:familles} présente les familles envisagées, de la plus simple à la plus riche. Dans la littérature sur le nowcasting, le cadre de référence est le modèle à facteurs dynamiques estimé par filtre de Kalman : il traite les fréquences mixtes et les dates de publication décalées, et décompose chaque révision de la prévision en \emph{news}, c'est-à-dire en contributions des données nouvellement publiées~\cite{bok2018}. La Réserve fédérale de New York l'a appliqué au suivi du PIB ; le NFP n'y figurait que comme variable explicative. Ce cadre repose sur l'idée que quelques facteurs communs résument l'essentiel des fluctuations conjoncturelles~\cite{sargent1977} et que, lorsque les séries sont nombreuses, leurs composantes propres se compensent, si bien que les facteurs sont estimés avec précision~\cite{stock2002}. Les données alternatives permettraient alors d'observer ces facteurs plus tôt et avec moins de bruit.
+Nous n'avons encore estimé aucun modèle ; les familles envisagées, des modèles naïfs aux modèles à facteurs, sont présentées en annexe~C (tableau~\ref{tab:familles}). Dans la littérature sur le nowcasting, le cadre de référence est le modèle à facteurs dynamiques estimé par filtre de Kalman : il traite les fréquences mixtes et les dates de publication décalées, et décompose chaque révision de la prévision en \emph{news}, c'est-à-dire en contributions des données nouvellement publiées~\cite{bok2018}. La Réserve fédérale de New York l'a appliqué au PIB, le NFP n'y étant qu'une variable explicative. Il suppose que quelques facteurs communs résument l'essentiel des fluctuations conjoncturelles~\cite{sargent1977}, estimés avec précision quand les séries sont nombreuses~\cite{stock2002} : les données alternatives permettraient de les observer plus tôt et avec moins de bruit.
 
-\begin{table}[ht]
-\centering
-\footnotesize
-\caption{Familles de modèles envisagées}
-\label{tab:familles}
-\begin{tabularx}{\textwidth}{P{2.9cm} P{3.1cm} P{2.8cm} L}
-\toprule
-\textbf{Famille} & \textbf{Spécificité} & \textbf{Sélection des variables} & \textbf{Usage dans la littérature} \\
-\midrule
-Modèles naïfs et autorégressifs (AR) & passé du NFP seul & sans objet & références obligatoires ; à un mois, un AR atteint déjà un $R^2$ hors échantillon de 17\,\%~\cite{borup2022} \\
-Bridge, MIDAS & fréquences mixtes, mois incomplet & manuelle, peu de variables & équations bridge pour combiner des données de fréquences différentes~\cite{ferrara2023} \\
-SARIMAX, VAR & saisonnalité, variables exogènes & manuelle (causalité de Granger, BIC) & modèles autorégressifs avec variables exogènes, estimés avec et sans une source~\cite{stefanik2023} \\
-Lasso, Ridge, forêts aléatoires & nombreuses variables candidates & automatique & présélection des variables, puis forêt aléatoire~\cite{borup2022} ou régression Ridge~\cite{ferrara2023} \\
-Modèles à facteurs dynamiques et espace-état & fréquences mixtes, calendrier, \emph{news} & toutes les variables, en blocs & Réserve fédérale de New York~\cite{bok2018} ; ADP et CES~\cite{cajner2019} ; indice hebdomadaire par composantes principales~\cite{lewis2022} \\
-\bottomrule
-\end{tabularx}
-\tabnote{\textit{Note.} Une équation bridge relie la cible à des indicateurs de plus haute fréquence, préalablement agrégés au mois. MIDAS : \emph{mixed data sampling} ; SARIMAX : modèle autorégressif intégré à moyenne mobile (ARIMA), saisonnier, avec variables exogènes ; VAR : modèle vectoriel autorégressif ; BIC : critère d'information bayésien ; Lasso : \emph{least absolute shrinkage and selection operator}.}
-\end{table}
 
-Ces familles seront croisées avec des ensembles d'information emboîtés : le premier ne contient que le passé du NFP, le deuxième y ajoute les indicateurs usuels (\emph{claims}, JOLTS, ADP), les suivants ajoutent chaque source alternative séparément, puis toutes ensemble (annexe~C). La comparaison entre familles éclaire le choix de la méthode ; la comparaison entre ensembles mesure l'apport de chaque source.
+
+Ces familles seront croisées avec des ensembles d'information emboîtés (annexe~D) : le passé du NFP, puis les indicateurs usuels (\emph{claims}, JOLTS, ADP), puis chaque source alternative séparément et toutes ensemble. Comparer les familles éclaire le choix de la méthode ; comparer les ensembles mesure l'apport de chaque source.
 
 % =====================================================================
 \section{Programme de travail}
 % =====================================================================
 
-Les sources sont identifiées et le dépôt Git créé ; nous attendons encore l'accès aux données de QuantCube, d'où l'absence de statistiques descriptives. La préparation des données représentera une part importante du travail et dépendra du modèle. Il faudra d'abord rendre les séries comparables à la cible, en les désaisonnalisant et en les exprimant en variations mensuelles, puis les aligner sur leur calendrier de publication ; elles seront standardisées sur la seule fenêtre d'estimation, pour ne pas introduire d'information future. La période de la pandémie sera traitée à part, et les offres en ligne seront dédoublonnées, une même annonce figurant souvent sur plusieurs sites.
+Nous attendons l'accès aux données de QuantCube, qui recevront les mêmes statistiques descriptives. Les séries seront désaisonnalisées, exprimées en variations mensuelles, alignées sur leur calendrier de publication et standardisées sur la seule fenêtre d'estimation, pour n'introduire aucune information future. La pandémie sera exclue ou traitée par des indicatrices, ADP évalué après 2022, les \emph{claims} testées sous d'autres formes (niveau, moyenne sur quatre semaines), et les offres en ligne dédoublonnées.
 
-Les modèles du tableau~\ref{tab:familles} seront estimés famille par famille, de la plus simple à la plus riche, chaque famille servant de référence à la suivante. Les prévisions porteront sur la première estimation du NFP et seront évaluées en pseudo-temps réel ; le test de Diebold et Mariano~\cite{diebold1995} dira si elles sont significativement plus précises que le consensus disponible à la même date, et les résultats seront présentés selon la date de la prévision dans le mois.
+Les familles seront estimées de la plus simple à la plus riche, chacune servant de référence à la suivante. Les prévisions de la première estimation du NFP seront évaluées en pseudo-temps réel ; le test de Diebold et Mariano~\cite{diebold1995} dira si elles battent significativement le consensus disponible à la même date, avec des résultats par date de prévision dans le mois et par sous-période.
 
 % =====================================================================
 % Annexes
@@ -185,6 +185,27 @@ Lewis et al.\ (2022)~\cite{lewis2022} & dix séries hebdomadaires & États-Unis,
 
 \newpage
 
+\section{Familles de modèles envisagées}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Familles de modèles envisagées}
+\label{tab:familles}
+\begin{tabularx}{\textwidth}{P{2.9cm} P{3.1cm} P{2.8cm} L}
+\toprule
+\textbf{Famille} & \textbf{Spécificité} & \textbf{Sélection des variables} & \textbf{Usage dans la littérature} \\
+\midrule
+Modèles naïfs et autorégressifs (AR) & passé du NFP seul & sans objet & références obligatoires ; à un mois, un AR atteint déjà un $R^2$ hors échantillon de 17\,\%~\cite{borup2022} \\
+Bridge, MIDAS & fréquences mixtes, mois incomplet & manuelle, peu de variables & outils usuels des institutions, MIDAS en étant un raffinement~\cite{banbura2013} ; équations bridge chez~\cite{ferrara2023} \\
+SARIMAX, VAR & saisonnalité, variables exogènes & manuelle (causalité de Granger, BIC) & modèles autorégressifs avec variables exogènes, estimés avec et sans une source~\cite{stefanik2023} \\
+Lasso, Ridge, forêts aléatoires & nombreuses variables candidates & automatique & présélection des variables, puis forêt aléatoire~\cite{borup2022} ou régression Ridge~\cite{ferrara2023} \\
+Modèles à facteurs dynamiques et espace-état & fréquences mixtes, calendrier, \emph{news} & toutes les variables, en blocs & Réserve fédérale de New York~\cite{bok2018} ; ADP et CES~\cite{cajner2019} ; indice hebdomadaire par composantes principales~\cite{lewis2022} \\
+\bottomrule
+\end{tabularx}
+\tabnote{\textit{Note.} Une équation bridge relie la cible à des indicateurs de plus haute fréquence, préalablement agrégés au mois. MIDAS : \emph{mixed data sampling} ; SARIMAX : modèle autorégressif intégré à moyenne mobile (ARIMA), saisonnier, avec variables exogènes ; VAR : modèle vectoriel autorégressif ; BIC : critère d'information bayésien ; Lasso : \emph{least absolute shrinkage and selection operator}.}
+\end{table}
+
 \section{Grille d'évaluation \texorpdfstring{modèles $\times$ données}{modèles x données}}
 
 \begin{table}[H]
@@ -210,8 +231,104 @@ D. Ensemble des sources & B + toutes les sources alternatives & apport de l'ense
 
 La météo est introduite comme variable de contrôle (indicatrices de grandes tempêtes) dans les ensembles B, C et D. Chaque ensemble est croisé avec chaque famille du tableau~\ref{tab:familles}. Dans les modèles économétriques classiques, les variables sont choisies par le modélisateur, sur la base du raisonnement économique et de tests de causalité au sens de Granger ; les régressions pénalisées et le modèle à facteurs reçoivent toutes les variables et les pondèrent eux-mêmes. Tout choix de variables est effectué sur la seule fenêtre d'estimation et refait à chaque date, de sorte qu'aucune information future n'est utilisée. Le résultat attendu est un tableau de la racine de l'erreur quadratique moyenne (RMSE, \emph{root mean squared error}) par ensemble et par famille, comparée à celle du consensus et déclinée selon la semaine du mois et selon la période (calme ou pandémie).
 
+\newpage
+
+\section{Statistiques descriptives des données publiques}
+
+\paragraph{Chaîne de traitement}
+Deux scripts Python, versionnés sur le dépôt du groupe, téléchargent les séries depuis FRED et ALFRED~\cite{fred2026} (\texttt{src/import\_donnees.py}), puis produisent les statistiques et les figures (\texttt{src/stats\_descriptives.py}). Les données brutes ne sont pas versionnées : chacun les retélécharge avec sa propre clé d'accès. Les chiffres ci-dessous correspondent aux données téléchargées le 18 décembre 2026.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Séries publiques importées}
+\label{tab:series}
+\begin{tabularx}{\textwidth}{P{3.4cm} L P{3.2cm} P{3.4cm}}
+\toprule
+\textbf{Code FRED} & \textbf{Série} & \textbf{Période} & \textbf{Remarque} \\
+\midrule
+PAYEMS, PAYNSA & NFP, niveau, CVS et brut (mensuel) & 2000-01 -- 2026-11 & 323 observations \\
+PAYEMS (ALFRED) & toutes les versions publiées du NFP & 325 publications & base de la cible \\
+ICSA, CCSA & \emph{claims} initiales et continues, CVS (hebdomadaire) & 2000-01 -- 2026-12 & 1\,407 et 1\,406 observations \\
+JTSJOL, JTSHIL, JTSTSL & JOLTS : offres, embauches, séparations (mensuel) & 2000-12 -- 2026-10 & environ deux mois de retard \\
+ADPMNUSNERSA & ADP, emploi privé, CVS (mensuel) & 2010-01 -- 2026-11 & historique reconstruit en 2022~\cite{adp2022} \\
+\bottomrule
+\end{tabularx}
+\tabnote{\textit{Note.} Aucune valeur manquante. Les \emph{claims} sont agrégées au mois de deux façons : moyenne des semaines du mois, ou semaine de référence de l'enquête CES (celle qui contient le 12 du mois, c'est-à-dire la semaine se terminant un samedi compris entre le 12 et le 18).}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Statistiques descriptives, 2010--2026 hors mars 2020 -- juin 2021 (milliers d'emplois)}
+\label{tab:stats}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Variable} & $n$ & \textbf{Moyenne} & \textbf{Écart-type} & \textbf{Min.} & \textbf{Médiane} & \textbf{Max.} \\
+\midrule
+NFP, première estimation & 187 & 187,8 & 130,0 & $-131{,}0$ & 178,0 & 943,0 \\
+NFP, chiffre révisé & 187 & 191,8 & 157,8 & $-156{,}0$ & 189,0 & 942,0 \\
+Révision & 187 & 4,1 & 93,9 & $-277{,}0$ & $-2{,}0$ & 448,0 \\
+ADP, variation & 186 & 183,6 & 156,1 & $-129{,}0$ & 174,0 & 947,0 \\
+\emph{Claims}, moyenne mensuelle & 187 & 280,9 & 78,4 & 194,0 & 245,8 & 485,8 \\
+\emph{Claims}, variation & 187 & $-2{,}6$ & 13,0 & $-70{,}4$ & $-1{,}8$ & 44,5 \\
+\bottomrule
+\end{tabular}
+\tabnote{\textit{Note.} Révision : chiffre révisé moins première estimation ; sa médiane en valeur absolue est de 48\,000 emplois. Les maxima de 2021 (943\,000 emplois en juillet) restent dans l'échantillon.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Corrélations avec la première estimation du NFP, par sous-période}
+\label{tab:corr}
+\begin{tabularx}{\textwidth}{P{3.6cm} L r r c r}
+\toprule
+\textbf{Période} & \textbf{Variable} & $n$ & \textbf{Pearson} & \textbf{IC à 95\,\%} & \textbf{Spearman} \\
+\midrule
+2010--2019 & \emph{claims}, moyenne mensuelle & 120 & $-0{,}10$ & $[-0{,}27\,;\,0{,}08]$ & $-0{,}12$ \\
+ & \emph{claims}, semaine de référence & 120 & $-0{,}09$ & $[-0{,}26\,;\,0{,}09]$ & $-0{,}13$ \\
+ & ADP & 119 & $0{,}13$ & $[-0{,}05\,;\,0{,}30]$ & $0{,}11$ \\
+\midrule
+2022--2026 & \emph{claims}, moyenne mensuelle & 59 & $0{,}00$ & $[-0{,}26\,;\,0{,}26]$ & $0{,}07$ \\
+ & \emph{claims}, semaine de référence & 59 & $-0{,}03$ & $[-0{,}28\,;\,0{,}23]$ & $-0{,}05$ \\
+ & ADP & 59 & $0{,}65$ & $[0{,}47\,;\,0{,}78]$ & $0{,}57$ \\
+\midrule
+2010--2026, hors pandémie & \emph{claims}, moyenne mensuelle & 187 & $-0{,}21$ & $[-0{,}34\,;\,-0{,}07]$ & $-0{,}08$ \\
+ & \emph{claims}, semaine de référence & 187 & $-0{,}19$ & $[-0{,}32\,;\,-0{,}05]$ & $-0{,}14$ \\
+ & ADP & 186 & $0{,}42$ & $[0{,}29\,;\,0{,}53]$ & $0{,}31$ \\
+\bottomrule
+\end{tabularx}
+\tabnote{\textit{Note.} Variables en variation mensuelle. Pandémie : mars 2020 -- juin 2021. Intervalle de confiance par la transformation de Fisher : $z = \operatorname{artanh}(r)$ est approximativement normal d'écart-type $1/\sqrt{n-3}$. La corrélation de Spearman est celle des rangs, peu sensible aux valeurs extrêmes. La période complète inclut janvier--février 2020 et juillet--décembre 2021, absents des deux sous-périodes.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{1_nfp_premiere_publication.png}
+\caption{Variation mensuelle du NFP en première estimation (milliers d'emplois), avec et sans la période de pandémie.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{2_revisions.png}
+\caption{Révisions du NFP (chiffre révisé moins première estimation), hors mars 2020 -- juin 2021 : dans le temps et en distribution.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{3_nfp_vs_claims_adp.png}
+\caption{Première estimation du NFP contre la variation des \emph{claims} initiales et d'ADP, hors mars 2020 -- juin 2021.}
+\end{figure}
+
+\paragraph{Plafond de corrélation dû à l'erreur d'échantillonnage}
+Écrivons le NFP publié $Y = S + \varepsilon$, où $S$ est la vraie variation de l'emploi et $\varepsilon$ l'erreur d'échantillonnage, indépendante de $S$ et de tout prédicteur $X$. Alors $\operatorname{cov}(X,Y) = \operatorname{cov}(X,S)$ ; par l'inégalité de Cauchy-Schwarz, $|\operatorname{cov}(X,S)| \le \sigma_X \sigma_S$ ; et $\sigma_Y^2 = \sigma_S^2 + \sigma_\varepsilon^2$. D'où
+\[
+|\operatorname{corr}(X,Y)| \;\le\; \frac{\sigma_S}{\sigma_Y} \;=\; \sqrt{1 - \frac{\sigma_\varepsilon^2}{\sigma_Y^2}} .
+\]
+L'intervalle de $\pm122\,000$ emplois à 90\,\%~\cite{bls2026} correspond à $\sigma_\varepsilon \approx 122\,000/1{,}645 \approx 74\,000$. À titre d'illustration, la corrélation maximale serait d'environ 0,67 si l'écart-type du NFP publié était de 100\,000 emplois, et de 0,87 s'il était de 150\,000. Le calcul de l'écart-type par sous-période permettra de chiffrer ce plafond.
+
 % =====================================================================
-% Références (sources initiales de la note)
+% Références
 % =====================================================================
 {\small\NoAutoSpacing
 \begin{thebibliography}{99}
@@ -257,6 +374,30 @@ Lewis, D.~J., Mertens, K., Stock, J.~H. et Trivedi, M. (2022). Measuring Real Ac
 
 \bibitem{diebold1995}
 Diebold, F.~X. et Mariano, R.~S. (1995). Comparing Predictive Accuracy. \emph{Journal of Business \& Economic Statistics}, 13(3), 253--263.
+
+\bibitem{bls2026}
+Bureau of Labor Statistics (2026). The Employment Situation: Technical Note. U.S. Department of Labor, version du 4 décembre 2026. \url{https://www.bls.gov/news.release/empsit.tn.htm}
+
+\bibitem{gilbert2017}
+Gilbert, T., Scotti, C., Strasser, G. et Vega, C. (2017). Is the Intrinsic Value of a Macroeconomic News Announcement Related to Its Asset Price Impact? \emph{Journal of Monetary Economics}, 92, 78--95.
+
+\bibitem{lseg2023}
+LSEG (2023). Reuters Polls ; StarMine SmartEconomics Model, fiche produit. London Stock Exchange Group. \url{https://www.lseg.com}
+
+\bibitem{boldin2015}
+Boldin, M. et Wright, J.~H. (2015). Weather-Adjusting Economic Data. \emph{Brookings Papers on Economic Activity}, automne 2015, 227--278.
+
+\bibitem{banbura2013}
+Bańbura, M., Giannone, D., Modugno, M. et Reichlin, L. (2013). Now-Casting and the Real-Time Data Flow. In G.~Elliott et A.~Timmermann (dir.), \emph{Handbook of Economic Forecasting}, vol.~2A, 195--237. Elsevier.
+
+\bibitem{croushore2001}
+Croushore, D. et Stark, T. (2001). A Real-Time Data Set for Macroeconomists. \emph{Journal of Econometrics}, 105(1), 111--130.
+
+\bibitem{adp2022}
+ADP Research Institute (2022). ADP Research Institute and Stanford Digital Economy Lab Unveil New Methodology for ADP National Employment Report. Communiqué, 23 août 2022.
+
+\bibitem{fred2026}
+Federal Reserve Bank of St. Louis (2026). FRED et ALFRED, séries PAYEMS, PAYNSA, ICSA, CCSA, JTSJOL, JTSHIL, JTSTSL et ADPMNUSNERSA, consultées le 18 décembre 2026. \url{https://fred.stlouisfed.org}
 
 \end{thebibliography}
 }
