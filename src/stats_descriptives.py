@@ -70,13 +70,13 @@ def figure_nfp(df: pd.DataFrame) -> None:
 
     # En haut : toute la période (le COVID écrase tout le reste)
     axes[0].bar(df.index, df["nfp_1re_pub"], width=25, color="steelblue")
-    axes[0].set_title("Variation mensuelle du NFP en première publication (milliers)")
+    axes[0].set_title("Variation mensuelle des NFP en première estimation (milliers)")
     axes[0].axhline(0, color="black", lw=0.8)
 
     # En bas : même chose hors COVID, pour voir l'échelle habituelle
     hors = df[~df["covid"]]
     axes[1].bar(hors.index, hors["nfp_1re_pub"], width=25, color="steelblue")
-    axes[1].set_title("Même série, mois COVID (mars-déc. 2020) retirés")
+    axes[1].set_title("Même série, hors pandémie (mars 2020 – juin 2021)")
     axes[1].axhline(0, color="black", lw=0.8)
 
     fig.tight_layout()
@@ -91,11 +91,11 @@ def figure_revisions(df: pd.DataFrame) -> None:
 
     axes[0].bar(rev.index, rev, width=25, color="darkorange")
     axes[0].axhline(0, color="black", lw=0.8)
-    axes[0].set_title("Révision = chiffre révisé - première publication")
+    axes[0].set_title("Révision = chiffre révisé − première estimation")
 
     axes[1].hist(rev, bins=30, color="darkorange", edgecolor="white")
     axes[1].axvline(0, color="black", lw=0.8)
-    axes[1].set_title(f"Distribution (hors COVID) - médiane |rév.| = {rev.abs().median():.0f}k")
+    axes[1].set_title(f"Distribution – médiane |révision| = {rev.abs().median():.0f} milliers")
 
     for ax in axes:
         ax.set_ylabel("milliers d'emplois" if ax is axes[0] else "nombre de mois")
@@ -117,8 +117,8 @@ def figure_liens(df: pd.DataFrame) -> dict:
         correlations[var] = r
         ax.scatter(d[var], d["nfp_1re_pub"], s=12, alpha=0.6)
         ax.set_xlabel(nom)
-        ax.set_ylabel("NFP, 1re publication (milliers)")
-        ax.set_title(f"corrélation = {r:.2f}  ({len(d)} mois, hors COVID)")
+        ax.set_ylabel("NFP, première estimation (milliers)")
+        ax.set_title(f"corrélation = {r:.2f}  ({len(d)} mois, hors pandémie)".replace(".", ","))
 
     fig.tight_layout()
     fig.savefig(DOSSIER_FIG / "3_nfp_vs_claims_adp.png", dpi=150)
