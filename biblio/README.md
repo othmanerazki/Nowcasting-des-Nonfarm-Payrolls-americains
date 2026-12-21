@@ -2,8 +2,8 @@
 
 | Fichier | Contenu |
 |---|---|
-| `references.bib` | Les 14 références de la note d'étape n°1, au format BibTeX (clés identiques à celles des `\cite` de la note). |
-| `sources_complementaires.txt` | Sources trouvées en vérifiant la note, absentes de sa bibliographie : ce que chacune appuie et comment la note s'en passe aujourd'hui. |
+| `references.bib` | Les 22 références de la note d'étape n°1, au format BibTeX (clés identiques à celles des `\cite` de la note). |
+| `verification_references.md` | Pour chaque référence : la version lue et le résultat de la vérification de ce que la note lui attribue. |
 
 La note d'étape n°1 n'utilise pas `references.bib` : sa bibliographie est écrite directement dans le `.tex` (environnement `thebibliography`), ce qui permet de la compiler sans BibTeX. Si une référence est corrigée, il faut reporter la correction aux deux endroits.
 
