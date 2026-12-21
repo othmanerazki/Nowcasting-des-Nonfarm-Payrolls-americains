@@ -1,0 +1,59 @@
+Corrélations de la 1re estimation du mois m avec le mois précédent :
+
+                période                corrélation de Δ1(m) avec   n    r       IC 95 %
+2010-2019 (avant COVID)     1re estimation de m-1 (connue avant) 120 0.33 [0.16 ; 0.48]
+2010-2019 (avant COVID)         2e estimation de m-1 (même jour) 120 0.37 [0.20 ; 0.51]
+2010-2019 (avant COVID) valeur actuelle de m-1 (après révisions) 120 0.20 [0.03 ; 0.37]
+2022-2026 (après COVID)     1re estimation de m-1 (connue avant)  59 0.60 [0.40 ; 0.74]
+2022-2026 (après COVID)         2e estimation de m-1 (même jour)  59 0.69 [0.52 ; 0.80]
+2022-2026 (après COVID) valeur actuelle de m-1 (après révisions)  59 0.53 [0.31 ; 0.69]
+   2010-2026 hors COVID     1re estimation de m-1 (connue avant) 185 0.48 [0.36 ; 0.58]
+   2010-2026 hors COVID         2e estimation de m-1 (même jour) 185 0.55 [0.44 ; 0.64]
+   2010-2026 hors COVID valeur actuelle de m-1 (après révisions) 185 0.36 [0.23 ; 0.48]
+
+------------------------------------------------------------------------
+2010-2019 (avant COVID)
+------------------------------------------------------------------------
+(1) Même jour : Δ1(m) = a + b Δ1(m-1) + c R(m-1)   [120 mois, R² = 0.14]
+             coef  écart-type  p-valeur
+const     106.808      20.878     0.000
+d1_prec     0.339       0.100     0.001
+rev_prec    0.503       0.248     0.043
+   Test b = c (seule la version révisée compte) : p = 0.500
+(2) Prévision : Δ1(m) = a + b Δ1(m-1) + c R(m-2)   [120 mois, R² = 0.13]
+              coef  écart-type  p-valeur
+const      112.400      20.169     0.000
+d1_prec      0.309       0.103     0.003
+rev_prec2    0.401       0.338     0.236
+
+------------------------------------------------------------------------
+2022-2026 (après COVID)
+------------------------------------------------------------------------
+(1) Même jour : Δ1(m) = a + b Δ1(m-1) + c R(m-1)   [59 mois, R² = 0.49]
+            coef  écart-type  p-valeur
+const     84.988      17.382       0.0
+d1_prec    0.588       0.076       0.0
+rev_prec   0.940       0.144       0.0
+   Test b = c (seule la version révisée compte) : p = 0.044
+(2) Prévision : Δ1(m) = a + b Δ1(m-1) + c R(m-2)   [59 mois, R² = 0.38]
+             coef  écart-type  p-valeur
+const      95.568      22.600     0.000
+d1_prec     0.536       0.076     0.000
+rev_prec2   0.461       0.420     0.272
+
+------------------------------------------------------------------------
+2010-2026 hors COVID
+------------------------------------------------------------------------
+(1) Même jour : Δ1(m) = a + b Δ1(m-1) + c R(m-1)   [185 mois, R² = 0.32]
+            coef  écart-type  p-valeur
+const     91.624      13.171       0.0
+d1_prec    0.475       0.072       0.0
+rev_prec   0.821       0.126       0.0
+   Test b = c (seule la version révisée compte) : p = 0.019
+(2) Prévision : Δ1(m) = a + b Δ1(m-1) + c R(m-2)   [185 mois, R² = 0.26]
+              coef  écart-type  p-valeur
+const      103.226      14.591     0.000
+d1_prec      0.421       0.078     0.000
+rev_prec2    0.500       0.275     0.069
+
+Figure enregistrée : /Users/arianeklingler/Documents/statapp_import/figures/nfp_mois_precedent.png

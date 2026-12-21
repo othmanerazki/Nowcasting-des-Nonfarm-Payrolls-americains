@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{french}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{float}
+\setlength{\emergencystretch}{2.5em}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accent2}{HTML}{C0504D}
+\definecolor{fondbleu}{HTML}{EEF3FA}
+\definecolor{fondgris}{HTML}{F5F5F5}
+
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf}
+
+\pagestyle{fancy}\fancyhf{}
+\rhead{\small\color{gray}Statapp --- Méthodes de nowcasting du NFP}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% --- Encadrés (réservés à l'essentiel) ---
+\newtcolorbox{retenir}[1][]{enhanced,breakable,colback=fondbleu,colframe=accent,boxrule=0.7pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,title={À retenir#1}}
+
+\newtcolorbox{intuition}{enhanced,breakable,colback=fondgris,colframe=fondgris,boxrule=0pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,borderline west={2.5pt}{0pt}{accent2},fonttitle=\bfseries,coltitle=accent2,title={Intuition},attach title to upper={\ }}
+
+\newenvironment{preuve}{\par\smallskip\noindent\textit{Preuve.}\ }{\hfill$\square$\par\smallskip}
+\newenvironment{exemple}[1][]{\par\smallskip\noindent\textbf{\color{accent}Exemple#1.}\ }{\par\smallskip}
+\newcommand{\contexte}[1]{\noindent\textbf{\color{accent}Objectif et cadre.}\ #1\par\medskip}
+
+\newcommand{\E}{E}
+\newcommand{\Var}{V}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Xm}{\mathbf{X}}
+\newcommand{\hVa}{\widehat V_a}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathcal{N}}
+
+
+\definecolor{vert}{HTML}{2E7D32}\definecolor{fondvert}{HTML}{EEF7EE}
+\definecolor{orange}{HTML}{C55A11}\definecolor{fondorange}{HTML}{FDF1E7}
+\definecolor{violet}{HTML}{5B3F8C}\definecolor{fondviolet}{HTML}{F3EFFA}
+\tcbuselibrary{theorems}
+\newtcbtheorem[number within=section]{defi}{Définition}{enhanced,breakable,colback=white,colframe=accent,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=accent,colbacktitle=fondbleu,separator sign={\ ---}}{def}
+\newtcbtheorem[use counter from=defi]{prop}{Proposition}{enhanced,breakable,colback=fondviolet,colframe=violet,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,separator sign={\ ---}}{prop}
+\newtcbtheorem[use counter from=defi]{lemme}{Lemme}{enhanced,breakable,colback=fondviolet,colframe=violet,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,separator sign={\ ---}}{lem}
+\newtcolorbox{atouts}[1][]{enhanced,breakable,colback=fondvert,colframe=vert,boxrule=0.7pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,title={Pourquoi ce modèle : atouts et limites#1}}
+\newtcolorbox{construction}[1][]{enhanced,breakable,colback=fondbleu,colframe=accent,boxrule=0.7pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,title={Construction du modèle en bref#1}}
+\newtcolorbox{pistes}[1][]{enhanced,breakable,colback=fondorange,colframe=orange,boxrule=0.7pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,title={Pistes pour le projet#1}}
+\newtcolorbox{filrouge}[1][]{enhanced,breakable,colback=white,colframe=orange,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=orange,colbacktitle=fondorange,title={Exemple fil rouge#1}}
+\newcounter{exnum}[section]\renewcommand{\theexnum}{\thesection.\arabic{exnum}}
+\renewenvironment{exemple}[1][]{\par\smallskip\noindent\refstepcounter{exnum}\textbf{\color{accent}Exemple \theexnum#1.}\ }{\par\smallskip}
+\newcounter{remnum}[section]\renewcommand{\theremnum}{\thesection.\arabic{remnum}}
+\newenvironment{remarque}[1][]{\par\smallskip\noindent\refstepcounter{remnum}\textbf{Remarque \theremnum#1.}\ }{\par\smallskip}
+\renewcommand{\headrulewidth}{0.3pt}

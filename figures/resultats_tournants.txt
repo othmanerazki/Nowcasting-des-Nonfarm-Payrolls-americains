@@ -1,0 +1,61 @@
+Téléchargé : Laubach_Williams_current_estimates.xlsx
+r* lu dans la feuille « data » : 263 trimestres (1961 -> 2026), dernière valeur 1.54 %
+
+========================================================================
+(a) r* constant ou r* de Laubach-Williams ?
+========================================================================
+
+Modèle C avec r* constant  (logL = -100.5)
+               coef  écart-type      z  p-valeur
+ecart_taylor  0.288       0.080  3.621     0.000
+nfp_100k      0.138       0.102  1.358     0.175
+prec_hausse   1.057       0.276  3.833     0.000
+prec_baisse  -1.601       0.298 -5.369     0.000
+
+Modèle C avec r* de Laubach-Williams  (logL = -98.3)
+              coef  écart-type      z  p-valeur
+ecart_lw     0.393       0.102  3.837     0.000
+nfp_100k     0.224       0.100  2.228     0.026
+prec_hausse  0.939       0.281  3.343     0.001
+prec_baisse -1.658       0.301 -5.501     0.000
+
+Même nombre de paramètres : le plus grand logL explique mieux les décisions.
+  r* constant : -100.5    r* LW : -98.3    (différence : +2.2)
+
+========================================================================
+(b) Tournants : réunions qui suivent un maintien — r* de Laubach-Williams
+========================================================================
+76 réunions : {'maintien': 55, 'hausse': 12, 'baisse': 9}
+
+Sans NFP  (logL = -53.9)
+           coef  écart-type      z  p-valeur
+ecart_lw  0.487       0.157  3.112     0.002
+
+Avec NFP  (logL = -49.9)
+           coef  écart-type      z  p-valeur
+ecart_lw  0.567       0.164  3.458     0.001
+nfp_100k  0.420       0.153  2.735     0.006
+
+Le NFP compte-t-il pour changer de cap ?  LR = 8.0,  p = 0.0047
+Point de bascule à écart nul : NFP ≈ 285k  (IC 90 % par bootstrap : 189k à 513k, 500 tirages valides)
+Un point d'écart de Taylor équivaut à 135k emplois
+
+========================================================================
+(b) Tournants : réunions qui suivent un maintien — sans mars 2020
+========================================================================
+75 réunions : {'maintien': 55, 'hausse': 12, 'baisse': 8}
+
+Sans NFP  (logL = -50.6)
+          coef  écart-type      z  p-valeur
+ecart_lw  0.56       0.165  3.399     0.001
+
+Avec NFP  (logL = -44.9)
+           coef  écart-type      z  p-valeur
+ecart_lw  0.698       0.181  3.856     0.000
+nfp_100k  0.537       0.169  3.170     0.002
+
+Le NFP compte-t-il pour changer de cap ?  LR = 11.4,  p = 0.00074
+Point de bascule à écart nul : NFP ≈ 269k  (IC 90 % par bootstrap : 190k à 443k, 500 tirages valides)
+Un point d'écart de Taylor équivaut à 130k emplois
+
+Figure enregistrée : /Users/arianeklingler/Documents/statapp_import/figures/fed_7_rstar.png

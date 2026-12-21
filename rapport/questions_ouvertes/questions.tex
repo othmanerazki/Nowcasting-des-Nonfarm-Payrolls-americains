@@ -1,0 +1,231 @@
+\input{preambule}
+\rhead{\small\color{gray}Statapp --- Questions ouvertes sur le NFP}
+\newtcolorbox{question}[1]{enhanced,breakable,colback=white,colframe=accent,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=accent,colbacktitle=fondbleu,title={#1}}
+\newcommand{\champ}[1]{\par\smallskip\noindent\textbf{\color{accent}#1}\ }
+
+\begin{document}
+
+\begin{center}
+{\small\color{gray} ENSAE --- Projet de statistique appliquée}\\[6pt]
+{\LARGE\bfseries\color{accent} Questions ouvertes et hypothèses à tester}\\[4pt]
+{\large Nowcasting des NFP : ce qu'on sait, ce qu'on suppose, comment le vérifier}\\[6pt]
+{\small Décembre 2026}
+\end{center}
+\vspace{2pt}\hrule\vspace{6pt}
+
+\begin{intuition}
+Cette fiche rassemble les questions soulevées en travaillant sur le NFP, pour ne pas les perdre. Pour chacune : ce qu'on sait déjà, l'hypothèse, comment la tester, les données nécessaires et sa priorité pour le projet. Les démonstrations sont dans la fiche de méthodes (section 1) ; les chiffres « dans nos données » viennent de nos statistiques descriptives (2010--2026, hors mars 2020 -- juin 2021).
+\end{intuition}
+
+\section*{Vue d'ensemble}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}c@{}}
+\toprule
+\textbf{n°} & \textbf{Question} & \textbf{Données} & \textbf{Priorité} \\
+\midrule
+1 & Quel vintage utiliser dans les modèles ? \textit{(premiers résultats)} & ALFRED (déjà importé) & haute \\
+2 & Les révisions sont-elles prévisibles ? \textit{(premiers résultats)} & ALFRED (déjà importé) & haute \\
+3 & Quel est le plafond de prévisibilité du NFP ? & nos données & haute \\
+4 & Comment traiter la pandémie ? & nos données & haute \\
+5 & Comment évaluer ADP, dont l'historique a été reconstruit ? & FRED ; vintages ADP ? & moyenne \\
+6 & Sous quelle forme utiliser les \emph{claims} ? & FRED & moyenne \\
+7 & Les révisions ajoutent-elles de l'information ou retirent-elles du bruit ? & ALFRED & moyenne \\
+8 & La baisse du taux de collecte augmente-t-elle les révisions ? & BLS (taux de collecte) & basse \\
+9 & Le bruit du NFP compte-t-il pour la Fed et les marchés ? & FRED + consensus & basse \\
+10 & Comment obtenir le consensus ? & Reuters, Bloomberg, QuantCube & haute \\
+11 & À partir de quel NFP la Fed change-t-elle de cap ? \textit{(premiers résultats)} & FRED, Fed, Fed de New York & en cours \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Quel vintage utiliser dans les modèles ?}
+\begin{question}{Question 1}
+\champ{Ce qu'on sait.} Le BLS publie trois estimations de chaque mois, puis recale la série chaque année. La cible est la première estimation. Pour prévoir le mois $m$, on ne connaît que $m-1$ en première estimation, $m-2$ en deuxième, et le reste en troisième estimation ou recalé.
+\champ{Hypothèse.} Estimer les modèles sur les chiffres révisés pour prévoir la première estimation dégrade les prévisions (Koenig, Dolmas et Piger, 2003).
+\champ{Test.} Comparer, en pseudo-temps réel, un même modèle estimé (a) sur la série des premières estimations et (b) sur la série révisée, en erreur de prévision de la première estimation.
+\champ{Piste plus riche.} Dans le filtre de Kalman, prendre la vraie variation comme état caché et chaque version publiée comme une observation bruitée, avec un bruit qui diminue à chaque révision (Jacobs et van Norden, 2011).
+\champ{Données.} \texttt{PAYEMS\_vintages.csv}, déjà importé.
+\champ{Premiers résultats (décembre 2026, \texttt{nfp\_mois\_precedent.py}).} La corrélation entre la première estimation du mois $m$ et le mois précédent dépend de la version de $m-1$ utilisée (2010--2026 hors COVID, 185 mois) : 0,48 avec sa première estimation, 0,55 avec sa deuxième estimation (publiée le même jour), mais seulement 0,36 avec sa valeur actuelle, après toutes les révisions. Une partie de la persistance apparente des premières estimations vient donc d'une erreur commune aux chiffres publiés le même jour, que les révisions ultérieures effacent. Un modèle estimé sur la série révisée sous-estimerait cette persistance : c'est un argument pour l'option (a).
+\end{question}
+
+\section{Les révisions sont-elles prévisibles ?}
+\begin{question}{Question 2}
+\champ{Ce qu'on sait.} Les révisions semblent persistantes : surtout positives en 2021, surtout négatives en 2023--2025. La révision de $m-1$ et la première estimation de $m$ sont calculées le même jour, avec les mêmes entreprises retardataires.
+\champ{Hypothèse.} La dernière révision connue renseigne sur la prochaine révision, voire sur la première estimation du mois.
+\champ{Test.} Mesurer $\operatorname{corr}(R_m,R_{m-1})$ et $\operatorname{corr}(\Delta^{(1)}_m,R_{m-1})$, par sous-période ; si elles sont significatives, ajouter $R_{m-1}$ comme variable explicative.
+\champ{Données.} ALFRED, déjà importé.
+\champ{Premiers résultats (décembre 2026).} Régression avec écarts-types de Newey-West, 2010--2026 hors COVID :
+\[
+\Delta^{(1)}_m=\underset{(13)}{92}+\underset{(0{,}07)}{0{,}48}\,\Delta^{(1)}_{m-1}+\underset{(0{,}13)}{0{,}82}\,R_{m-1},\qquad R^2=0{,}32.
+\]
+La révision de $m-1$, publiée le même jour que $\Delta^{(1)}_m$, pèse presque deux fois plus que la première estimation de $m-1$ (test d'égalité des coefficients : $p=0{,}02$) : quand le BLS révise le mois précédent à la hausse, le nouveau chiffre est lui aussi plus élevé. L'effet est surtout fort après 2022 (0,94) et non significativement différent de celui de $\Delta^{(1)}_{m-1}$ avant 2020. Pour la prévision, seule la révision déjà connue, $R_{m-2}$, est utilisable : son coefficient (0,50) est du même ordre mais à la limite de la significativité ($p=0{,}07$ ; non significatif par sous-période). Piste à garder dans les modèles, à côté de $\Delta^{(1)}_{m-1}$ (coefficient 0,42, très significatif).
+\champ{Limite.} 59 mois seulement après 2022, période de ralentissement progressif de l'emploi qui crée une tendance commune.
+\end{question}
+
+\section{Quel est le plafond de prévisibilité du NFP ?}
+\begin{question}{Question 3}
+\champ{Ce qu'on sait.} L'erreur d'échantillonnage a un écart-type d'environ 74\,000 emplois (intervalle de $\pm122\,000$ à 90\,\%), soit environ 59\,000 en moyenne. Avec un écart-type du NFP publié d'environ 130\,000, aucun prédicteur ne peut dépasser une corrélation d'environ 0,82. Le bruit total, qui inclut les réponses tardives et les créations et fermetures mal estimées, est plus grand : ce plafond est optimiste.
+\champ{Hypothèse.} Le plafond est plus bas en période calme (2010--2019), ce qui expliquerait des corrélations quasi nulles avant 2020 et plus fortes ensuite.
+\champ{Test.} Calculer l'écart-type du NFP en première estimation par sous-période, puis le plafond $\sqrt{1-\sigma_\varepsilon^2/\sigma_Y^2}$ ; le comparer aux corrélations observées et à la précision du consensus.
+\champ{Données.} Nos données.
+\end{question}
+
+\section{Comment traiter la pandémie ?}
+\begin{question}{Question 4}
+\champ{Ce qu'on sait.} En n'excluant que mars--décembre 2020, quelques mois de reprise suffisaient à doubler certaines corrélations ; même avec une exclusion jusqu'en juin 2021, les mois de fin 2021 pèsent encore (Pearson nettement au-dessus de Spearman).
+\champ{Options.} Exclure une fenêtre (laquelle ?), ajouter des variables indicatrices, ou utiliser des méthodes robustes aux valeurs extrêmes.
+\champ{Test.} Présenter tous les résultats par sous-période (2010--2019, 2022--2026) et vérifier qu'ils ne dépendent pas du choix de la fenêtre.
+\champ{Décision.} À prendre en groupe avant le nettoyage.
+\end{question}
+
+\section{Comment évaluer ADP ?}
+\begin{question}{Question 5}
+\champ{Ce qu'on sait.} Corrélation avec la première estimation du NFP : 0,13 sur 2010--2019, non significative, contre 0,65 sur 2022--2026. ADP a changé de méthode en 2022 et reconstruit tout son historique depuis 2010 : avant 2022, la série de FRED n'est pas celle que les marchés observaient.
+\champ{Hypothèse.} La différence entre les deux périodes vient en partie de cette reconstruction, en partie d'un emploi plus variable après 2022.
+\champ{Test.} Limiter l'évaluation d'ADP à l'après-2022, ou retrouver les vintages historiques publiés par ADP pour comparer.
+\end{question}
+
+\section{Sous quelle forme utiliser les \emph{claims} ?}
+\begin{question}{Question 6}
+\champ{Ce qu'on sait.} En variation mensuelle, la corrélation avec le NFP est proche de zéro en temps normal, que l'on prenne la moyenne du mois ou la semaine de référence de l'enquête.
+\champ{Hypothèse.} Les \emph{claims} servent surtout à détecter les retournements.
+\champ{Test.} Essayer le niveau, la moyenne sur quatre semaines, les \emph{claims} continues, et des modèles qui réagissent aux grands chocs ; évaluer séparément sur les mois de retournement.
+\end{question}
+
+\section{Révisions : information ou bruit ?}
+\begin{question}{Question 7}
+\champ{Ce qu'on sait.} Le chiffre révisé varie plus que la première estimation (écarts-types d'environ 158\,000 et 130\,000), ce qui va dans le sens de révisions qui \emph{ajoutent} de l'information (Mankiw et Shapiro, 1986). L'écart-type attendu de la révision dans ce cas, $\sqrt{158^2-130^2}\approx90\,000$, est proche de l'observé (94\,000).
+\champ{Limite.} Une partie de l'écart vient de fin 2021.
+\champ{Test.} Refaire la comparaison par sous-période et mesurer la corrélation entre la révision et la première estimation : elle est nulle si les révisions ajoutent de l'information, négative si elles retirent du bruit.
+\end{question}
+
+\section{La baisse du taux de collecte augmente-t-elle les révisions ?}
+\begin{question}{Question 8}
+\champ{Ce qu'on sait.} La part de l'échantillon qui a répondu au moment de la première estimation baisse depuis 2015 (environ 60\,\% en 2024, contre 89 et 91\,\% pour les deux estimations suivantes). Les causes ne sont pas établies : lassitude face aux enquêtes, formulaires web sans relance, calendrier, travail hybride.
+\champ{Test.} Régresser la taille des révisions $|R_m|$ sur le taux de collecte de la première estimation.
+\champ{Données.} Séries de taux de collecte du BLS (CEU00000000C1, C2 et C3).
+\end{question}
+
+\section{Le bruit du NFP compte-t-il pour la Fed et les marchés ?}
+\begin{question}{Question 9}
+\champ{Hypothèse.} L'erreur d'échantillonnage est énorme quand l'emploi bouge peu, mais négligeable en crise ; la Fed ne réagissant qu'aux grands mouvements, ce bruit aurait peu de conséquences.
+\champ{Ce qu'on sait.} La probabilité que le signe publié soit faux vaut $\Phi(-|\Delta|/\sigma_\varepsilon)$ : 21\,\% pour une vraie variation de $\pm60\,000$, environ 0 pour $-300\,000$. Deux angles morts : le début des retournements, où le bruit domine ; et les marchés, qui réagissent à la surprise, du même ordre que l'erreur. Un observateur bayésien ne retient qu'environ deux tiers d'une surprise (gain $k\approx0{,}67$) : après un premier chiffre à $-50\,000$, il n'attribue qu'une chance sur trois à une vraie baisse. Krueger et Fortson (2003) trouvent que la réaction des marchés ne s'est pas renforcée quand l'enquête est devenue plus précise, et que les révisions des mois précédents ont un effet non significatif sur les taux longs.
+\champ{Test.} Graphique du NFP et du taux directeur ; étude d'événement sur la variation du taux à 2 ans, du taux à 10 ans, du S\&P 500 et du VIX les jours de publication ; comparaison de la réaction selon la taille de la surprise et le régime.
+\champ{Données.} FRED (DFEDTARU, FEDFUNDS, DGS2, DGS10, VIXCLS, SP500, USREC) et le consensus.
+\end{question}
+
+\section{Comment obtenir le consensus ?}
+\begin{question}{Question 10}
+\champ{Pourquoi c'est central.} C'est la référence à battre et la base de toute mesure de surprise (questions 1 et 9).
+\champ{Pistes.} Demander à Julien Méreau si QuantCube y a accès ; à défaut, approcher la surprise par l'écart à un modèle autorégressif ou à ADP.
+\end{question}
+
+\section{À partir de quel NFP la Fed change-t-elle de cap ?}
+\begin{question}{Question 11 --- premiers résultats (décembre 2026)}
+\champ{Question.} Existe-t-il un niveau du NFP à partir duquel la Fed baisse ou monte son taux directeur ? C'est une version testable de la question 9 : si la Fed ne réagit qu'au-delà d'un seuil, le bruit du NFP compte surtout près de ce seuil.
+\champ{Principe.} N'utiliser que l'information disponible \emph{avant} chaque décision : le NFP est la moyenne des trois dernières premières estimations publiées avant la date ; l'inflation (PCE sous-jacente sur un an) et le chômage sont pris avec leur délai de publication.
+\champ{Scripts.} \texttt{fed\_seuil.py}, \texttt{fed\_taylor.py}, \texttt{fed\_reunions.py}, \texttt{fed\_tournants.py} (dossier \texttt{src}).
+\end{question}
+
+\subsection*{Étape 1 --- Tableau croisé mois par mois}
+On classe chaque mois de 2000 à 2026 selon la décision (baisse, maintien, hausse) et le NFP moyen sur trois mois, en retirant les mois de taux à zéro sans changement (2009--2015, 2020--2022), qui ne disent rien d'un seuil. Sur 212 mois, la Fed ne monte jamais ses taux quand le NFP est négatif, et ne les baisse presque jamais au-dessus de 200\,000. Séparer selon l'inflation (au-dessus ou en dessous de 2,5\,\%) donne un résultat contre-intuitif entre 100\,000 et 200\,000 : des hausses en inflation \emph{basse} (normalisation après les crises, 2004--2006 et 2015--2018) et des baisses en inflation \emph{haute} (2024--2025, inflation en recul). La décision dépend donc aussi du niveau où se trouve déjà le taux, ce que capte la règle de Taylor.
+
+\subsection*{Étape 2 --- Règle de Taylor et probit ordonné}
+La règle de Taylor (1993), avec l'écart de production remplacé par l'écart de chômage via la loi d'Okun ($y\approx-2(u-u^*)$, $u^*$ estimé par le CBO), donne le taux recommandé
+\[
+i^*_t = r^* + \pi_t + 0{,}5\,(\pi_t-2) - (u_t-u^*_t).
+\]
+La variable explicative est l'écart au taux en vigueur, $e_t=i^*_t-i_{t-1}$ ($e_t>0$ : taux trop bas). La décision $d_t\in\{-1,0,1\}$ suit un probit ordonné :
+\[
+d_t^\star=\beta_e\,e_t+\beta_n\,\frac{\mathrm{NFP}_t}{100\,000}+\varepsilon_t,\qquad \varepsilon_t\sim\mathcal N(0,1),\qquad
+d_t=\begin{cases}-1 & \text{si } d_t^\star<c_1\\ 0 & \text{si } c_1\le d_t^\star\le c_2\\ 1 & \text{si } d_t^\star>c_2\end{cases}
+\]
+Au mois, le NFP est significatif au-delà de la règle (test du rapport de vraisemblance : $LR=16{,}5$, $p<0{,}001$).
+
+\textbf{Remarque.} Avec un $r^*$ constant, changer sa valeur ajoute la même constante à $e_t$ ; elle est absorbée par $c_1$ et $c_2$. Les coefficients et la vraisemblance ne bougent pas, seuls les seuils « à écart nul » changent.
+
+\subsection*{Étape 3 --- Réunion par réunion}
+Travailler au mois crée de faux « maintiens » (la moitié des mois n'ont pas de réunion). On passe donc aux réunions du FOMC, environ 8 par an, plus les décisions prises hors réunion, soit 150 décisions (76 maintiens, 40 hausses, 34 baisses).
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+NFP moyen sur 3 mois & Réunions & \% baisses & \% hausses\\
+\midrule
+$<0$ & 27 & 52 & 0\\
+0 à 100\,000 & 26 & 27 & 15\\
+100\,000 à 200\,000 & 62 & 18 & 31\\
+200\,000 à 300\,000 & 25 & 8 & 36\\
+$>300\,000$ & 10 & 0 & 80\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& A : écart seul & B : + NFP & C : + décision précédente\\
+\midrule
+Écart de Taylor ($r^*=2\,\%$) & 0,31\,*** & 0,22\,*** & 0,27\,***\\
+NFP (par 100\,000) & --- & 0,40\,*** & 0,15 \ ($p=0{,}13$)\\
+Hausse précédente & --- & --- & 1,10\,***\\
+Baisse précédente & --- & --- & $-1{,}58$\,***\\
+Pseudo-$R^2$ & 0,10 & 0,17 & 0,35\\
+\bottomrule
+\multicolumn{4}{@{}l}{\footnotesize *** : $p<0{,}01$. B contre A : $LR=22{,}8$ ; C contre B : $LR=54{,}7$.}
+\end{tabular}
+\end{center}
+
+La décision précédente est la variable la plus explicative : la Fed agit par cycles (lissage des taux, voir Clarida, Galí et Gertler, 2000). Une fois cette inertie prise en compte, l'effet propre du NFP s'affaiblit : il agit surtout en déclenchant les cycles.
+
+\subsection*{Étape 4 --- Taux neutre variable et tournants}
+\textbf{Taux neutre.} Remplacer $r^*=2\,\%$ par l'estimation trimestrielle de Laubach et Williams (2003), publiée par la Fed de New York, améliore le modèle C à nombre de paramètres égal : la log-vraisemblance passe de $-100{,}5$ à $-98{,}3$. Les décisions sont donc $e^{2{,}2}\approx9$ fois plus vraisemblables, et le NFP redevient significatif (0,22, $p=0{,}03$). Ce $r^*$ passe d'environ 3\,\% avant 2008 à moins de 1\,\% ensuite, et vaut environ 1,5\,\% aujourd'hui.
+
+\textbf{Tournants.} Sur les 76 réunions qui suivent un maintien (12 hausses, 9 baisses), on se demande si la Fed lance un cycle. Le NFP y pèse deux fois plus que sur l'ensemble des réunions ($\beta_n=0{,}42$, $p=0{,}006$ ; $0{,}54$ sans mars 2020).
+
+\textbf{Point de bascule.} Une baisse et une hausse sont aussi probables quand
+\[
+\Phi(c_1-x'\beta)=1-\Phi(c_2-x'\beta)\iff x'\beta=\frac{c_1+c_2}{2}
+\iff \mathrm{NFP}^\dagger(e)=100\,000\times\frac{(c_1+c_2)/2-\beta_e\,e}{\beta_n}.
+\]
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Réunions qui suivent un maintien & Avec mars 2020 & Sans mars 2020\\
+\midrule
+Point de bascule à écart nul & 285\,000 & 269\,000\\
+Intervalle de confiance à 90\,\% (bootstrap, 500 tirages) & 189\,000 -- 513\,000 & 190\,000 -- 443\,000\\
+1 point d'écart de Taylor équivaut à & 135\,000 & 130\,000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{retenir}
+\begin{itemize}[leftmargin=1.2em]
+\item La Fed ne monte jamais ses taux avec un NFP négatif, et ne les baisse jamais au-dessus de 300\,000 (2000--2026, hors taux à zéro).
+\item Le NFP compte au-delà de la règle de Taylor, surtout pour \emph{changer de cap} ; une fois un cycle lancé, l'inertie domine.
+\item Quand le taux est au niveau de la règle (avec le $r^*$ de Laubach-Williams) et que la Fed vient de maintenir, elle penche vers la baisse plutôt que la hausse tant que le NFP moyen reste sous environ 270\,000--285\,000 ; ce seuil est imprécis vers le haut, mais solidement au-dessus de 190\,000. Chaque point d'écart de Taylor le déplace d'environ 130\,000.
+\item Le maintien reste la décision la plus probable presque partout : le point de bascule compare deux événements rares.
+\end{itemize}
+\end{retenir}
+
+\champ{Limites.} Seulement 21 tournants. Les décisions successives ne sont pas indépendantes, donc les écarts-types sont optimistes. Le chômage naturel du CBO et le $r^*$ de Laubach-Williams sont pris dans leur version actuelle, pas en temps réel (Orphanides, 2001) ; la Fed de New York publie des estimations en temps réel de $r^*$ qui permettraient de corriger le second point. La règle de Taylor est la version de 1993 ; d'autres coefficients sont possibles.
+\champ{Suites possibles.} Estimations de $r^*$ en temps réel ; écarts-types robustes ; lien avec la question 9 : le bruit du NFP (écart-type d'environ 74\,000) est grand devant la largeur de la zone où les décisions basculent, donc une erreur d'échantillonnage peut faire pencher une décision près du seuil.
+
+\section*{Références}
+\small
+\begin{itemize}[leftmargin=1em,itemsep=1pt]
+\item Clarida, R., Galí, J. \& Gertler, M. (2000). Monetary policy rules and macroeconomic stability: evidence and some theory. \textit{Quarterly Journal of Economics}, 115(1), 147--180.
+\item Jacobs, J. P. A. M. \& van Norden, S. (2011). Modeling data revisions: Measurement error and dynamics of ``true'' values. \textit{Journal of Econometrics}, 161(2), 101--109.
+\item Koenig, E. F., Dolmas, S. \& Piger, J. (2003). The use and abuse of real-time data in economic forecasting. \textit{Review of Economics and Statistics}, 85(3), 618--628.
+\item Krueger, A. B. \& Fortson, K. N. (2003). Do markets respond more to more reliable labor market data? A test of market rationality. \textit{Journal of the European Economic Association}, 1(4), 931--957.
+\item Laubach, T. \& Williams, J. C. (2003). Measuring the natural rate of interest. \textit{Review of Economics and Statistics}, 85(4), 1063--1070.
+\item Mankiw, N. G. \& Shapiro, M. D. (1986). News or noise? An analysis of GNP revisions. \textit{Survey of Current Business}, 66(5), 20--25.
+\item Orphanides, A. (2001). Monetary policy rules based on real-time data. \textit{American Economic Review}, 91(4), 964--985.
+\item Taylor, J. B. (1993). Discretion versus policy rules in practice. \textit{Carnegie-Rochester Conference Series on Public Policy}, 39, 195--214.
+\end{itemize}
+
+\end{document}

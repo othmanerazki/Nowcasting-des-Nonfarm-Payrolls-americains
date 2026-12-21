@@ -95,16 +95,19 @@ Dans les travaux que nous avons lus, l'apport marginal d'une source, ce qu'elle 
 \section{Premiers constats sur les données publiques}
 % =====================================================================
 
-En attendant les données de QuantCube, nous avons automatisé l'import des données publiques depuis FRED et ALFRED (annexe~E). La cible est reconstruite à partir des versions successives de la série~\cite{croushore2001} : la variation annoncée pour le mois $m$ est l'écart entre les niveaux de $m$ et de $m-1$ lus \emph{dans la même publication}, le BLS révisant $m-1$ le jour où il publie $m$. Les statistiques portent sur 2010--2026 hors mars 2020 -- juin 2021 : en n'excluant que 2020, quelques mois de reprise suffisaient à doubler certaines corrélations.
+En attendant les données de QuantCube, nous avons automatisé l'import des données publiques depuis FRED et ALFRED (annexe~E). La cible est reconstruite à partir des versions successives de la série~\cite{croushore2001} : la variation annoncée pour le mois $m$ est l'écart entre les niveaux de $m$ et de $m-1$ lus \emph{dans la même publication}, le BLS révisant $m-1$ le jour où il publie $m$. Les statistiques portent sur 2010--2026 hors mars 2020 -- juin 2021.
 
 \paragraph{Révisions}
 La première estimation est ensuite révisée de 48\,000 emplois en médiane (en valeur absolue), sans biais apparent (révision moyenne de $+4\,000$) : viser le chiffre révisé reviendrait à utiliser une information inconnue le jour de la publication.
 
+\paragraph{Quelle version du mois précédent ?}
+La première estimation de $m$ est corrélée à 0,48 avec celle de $m-1$, à 0,55 avec sa deuxième estimation, publiée le même jour, mais à 0,36 avec sa valeur actuelle : une partie de la persistance vient d'une erreur commune aux chiffres publiés ensemble. Nous estimerons donc les modèles sur les premières estimations~\cite{koenig2003}.
+
 \paragraph{Instabilité des liens}
-La corrélation entre la variation d'ADP et la première estimation du NFP n'est que de 0,13 sur 2010--2019, non significative (intervalle de confiance à 95\,\% : $[-0{,}05\,;\,0{,}30]$), mais atteint 0,65 sur 2022--2026 ($[0{,}47\,;\,0{,}78]$). Celle des \emph{claims}, en moyenne mensuelle comme pour la semaine de référence de l'enquête, est proche de zéro sur les deux sous-périodes. Sur l'ensemble de la période, les corrélations plus élevées (0,42 pour ADP, $-0{,}21$ pour les \emph{claims}) tiennent surtout aux mois de fin 2021, comme le montre l'écart avec la corrélation de rang de Spearman (0,31 et $-0{,}08$).
+La corrélation entre la variation d'ADP et la première estimation du NFP n'est que de 0,13 sur 2010--2019, non significative (intervalle de confiance à 95\,\% : $[-0{,}05\,;\,0{,}30]$), mais atteint 0,65 sur 2022--2026 ($[0{,}47\,;\,0{,}78]$). Celle des \emph{claims}, en moyenne mensuelle comme pour la semaine de référence de l'enquête, est proche de zéro sur les deux sous-périodes. Sur toute la période, les corrélations plus élevées (0,42 et $-0{,}21$) tiennent surtout à fin 2021 (Spearman : 0,31 et $-0{,}08$).
 
 \paragraph{Deux limites}
-L'erreur d'échantillonnage plafonne la corrélation de tout prédicteur avec le NFP publié, d'autant plus que l'emploi évolue régulièrement, comme dans les années 2010 (annexe~E). Et ADP a reconstruit son historique depuis 2010 lors de son changement de méthode de 2022~\cite{adp2022} : avant cette date, la série n'est pas celle que les marchés observaient, ce qui fausserait son évaluation en pseudo-temps réel.
+L'erreur d'échantillonnage plafonne la corrélation de tout prédicteur avec le NFP publié, d'autant plus que l'emploi évolue régulièrement, comme dans les années 2010 (annexe~E). Et ADP a reconstruit son historique depuis 2010 lors de son changement de méthode de 2022~\cite{adp2022} : avant cette date, la série n'est pas celle que les marchés observaient.
 
 % =====================================================================
 \section{Modèles envisagés}
@@ -120,9 +123,9 @@ Ces familles seront croisées avec des ensembles d'information emboîtés (annex
 \section{Programme de travail}
 % =====================================================================
 
-Nous attendons l'accès aux données de QuantCube, qui recevront les mêmes statistiques descriptives. Les séries seront désaisonnalisées, exprimées en variations mensuelles, alignées sur leur calendrier de publication et standardisées sur la seule fenêtre d'estimation, pour n'introduire aucune information future. La pandémie sera exclue ou traitée par des indicatrices, ADP évalué après 2022, les \emph{claims} testées sous d'autres formes (niveau, moyenne sur quatre semaines), et les offres en ligne dédoublonnées.
+Nous attendons l'accès aux données de QuantCube, qui recevront les mêmes statistiques descriptives. Les séries seront désaisonnalisées, exprimées en variations mensuelles, alignées sur leur calendrier de publication et standardisées sur la seule fenêtre d'estimation, pour n'introduire aucune information future. La pandémie sera exclue ou traitée par des indicatrices, ADP évalué après 2022, les \emph{claims} testées en niveau et en moyenne sur quatre semaines, et les offres en ligne dédoublonnées.
 
-Les familles seront estimées de la plus simple à la plus riche, chacune servant de référence à la suivante. Les prévisions de la première estimation du NFP seront évaluées en pseudo-temps réel ; le test de Diebold et Mariano~\cite{diebold1995} dira si elles battent significativement le consensus disponible à la même date, avec des résultats par date de prévision dans le mois et par sous-période.
+Les familles seront estimées de la plus simple à la plus riche, chacune servant de référence à la suivante. Les prévisions de la première estimation du NFP seront évaluées en pseudo-temps réel ; le test de Diebold et Mariano~\cite{diebold1995} dira si elles battent significativement le consensus disponible à la même date, par date de prévision et par sous-période. Les retournements, où la Fed réagit le plus au NFP, seront évalués à part.
 
 % =====================================================================
 % Annexes
@@ -389,6 +392,8 @@ Boldin, M. et Wright, J.~H. (2015). Weather-Adjusting Economic Data. \emph{Brook
 
 \bibitem{banbura2013}
 Bańbura, M., Giannone, D., Modugno, M. et Reichlin, L. (2013). Now-Casting and the Real-Time Data Flow. In G.~Elliott et A.~Timmermann (dir.), \emph{Handbook of Economic Forecasting}, vol.~2A, 195--237. Elsevier.
+
+\bibitem{koenig2003} Koenig, E. F., Dolmas, S. et Piger, J. (2003). The use and abuse of real-time data in economic forecasting. \textit{Review of Economics and Statistics}, 85(3), 618--628.
 
 \bibitem{croushore2001}
 Croushore, D. et Stark, T. (2001). A Real-Time Data Set for Macroeconomists. \emph{Journal of Econometrics}, 105(1), 111--130.
